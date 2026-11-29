@@ -11,18 +11,18 @@
 */
 
 @theme {
-  --color-chalk: #f3f5f0;
-  --color-paper: #ffffff;
-  --color-ink: #13221b;
+  --color-chalk: #f3f4eb;
+  --color-paper: #fffef9;
+  --color-ink: #17271f;
   --color-ink-2: #2c3b33;
   --color-muted: #5b6a61;
-  --color-faint: #8a978f;
+  --color-faint: #626f66;
   --color-line: #dde3da;
   --color-line-2: #c9d2c6;
-  --color-turf: #17603f;
-  --color-turf-deep: #0e4a30;
-  --color-turf-soft: #e3efe7;
-  --color-yellow: #f2c230;
+  --color-turf: #24543b;
+  --color-turf-deep: #193c2a;
+  --color-turf-soft: #e6eee2;
+  --color-yellow: #f1ce68;
   --color-yellow-soft: #fdf4d3;
   --color-red: #d2402f;
   --color-red-soft: #fbe6e2;
@@ -136,25 +136,151 @@
   .prose-ligium ul { list-style: disc; padding-left: 1.25rem; margin: 0.6rem 0; }
   .prose-ligium a { color: var(--color-turf); text-decoration: underline; }
 
-  .home-pitch {
-    background: #123a2b;
+  .home-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--color-paper);
+    background: #13241a;
   }
 
-  .home-pitch::before {
-    content: "";
+  .home-hero-media {
     position: absolute;
     z-index: -1;
-    inset: 0.75rem;
-    border: 1px solid rgb(225 247 231 / 0.15);
-    border-radius: 8px;
-    background:
-      radial-gradient(circle at center, transparent 6rem, rgb(225 247 231 / 0.15) 6rem calc(6rem + 1px), transparent calc(6rem + 1px)),
-      linear-gradient(90deg, transparent 50%, rgb(225 247 231 / 0.15) 50% calc(50% + 1px), transparent calc(50% + 1px));
-    pointer-events: none;
+    inset: 0 0 0 18%;
   }
 
-  .home-pitch a:focus-visible {
-    outline-color: var(--color-yellow);
+  .home-hero-photo {
+    object-fit: cover;
+    object-position: 56% 49%;
+  }
+
+  .home-hero-media::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      linear-gradient(90deg, #13241a 2%, rgb(19 36 26 / 0.94) 13%, rgb(19 36 26 / 0.16) 65%),
+      linear-gradient(0deg, rgb(19 36 26 / 0.66), transparent 52%);
+  }
+
+  .home-hero-inner {
+    display: grid;
+    align-items: center;
+    min-block-size: clamp(29rem, 44vw, 39rem);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .home-hero-copy { max-inline-size: 37rem; }
+  .home-title {
+    display: grid;
+    gap: 0.04em;
+    font-size: clamp(3.55rem, 7.2vw, 6rem);
+    letter-spacing: -0.032em;
+    line-height: 0.91;
+    text-wrap: balance;
+  }
+  .home-hero-copy p {
+    max-inline-size: 35ch;
+    margin-block-start: 1.7rem;
+    font-size: clamp(1rem, 1.5vw, 1.23rem);
+    color: #e2e9df;
+  }
+  .home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.35rem;
+    align-items: center;
+    margin-block-start: 1.8rem;
+  }
+
+  .home-primary, .home-secondary {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .home-primary {
+    padding-inline: 1.05rem;
+    background: var(--color-yellow);
+    color: var(--color-ink);
+    border-radius: 0.45rem;
+  }
+  .home-primary:hover { background: #ffe298; }
+  .home-secondary:hover { color: var(--color-yellow); }
+  .home-hero a:focus-visible { outline-color: var(--color-yellow); }
+
+  .home-quicklinks { background: var(--color-turf-deep); color: var(--color-paper); }
+  .home-quicklinks-inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-quicklinks a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 4.15rem;
+    padding-inline: 1.1rem;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.2);
+    font-size: 0.93rem;
+    font-weight: 650;
+  }
+  .home-quicklinks a:last-child { border-inline-end: 1px solid rgb(255 255 255 / 0.2); }
+  .home-quicklinks svg { flex: none; color: var(--color-yellow); }
+  .home-quicklinks svg:last-child { margin-inline-start: auto; }
+  .home-quicklinks a:hover { background: var(--color-turf); }
+  .home-quicklinks a:focus-visible { outline-color: var(--color-yellow); outline-offset: -3px; }
+
+  .home-score-section { scroll-margin-top: 5rem; padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+  .home-score-layout {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.75rem, 6vw, 5.5rem);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .home-section-title {
+    max-inline-size: 14ch;
+    font-size: clamp(2.7rem, 5vw, 4.8rem);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .home-score-copy p { max-inline-size: 37ch; margin-block-start: 1rem; color: var(--color-ink-2); }
+  .home-text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 0.6rem;
+    color: var(--color-turf);
+    font-weight: 700;
+  }
+  .home-text-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .home-formats { background: var(--color-turf-soft); border-block: 1px solid var(--color-line); }
+
+  .auth-photo {
+    background: linear-gradient(0deg, rgb(19 36 26 / 0.99), rgb(19 36 26 / 0.72) 50%, rgb(19 36 26 / 0.1)), url("/ligium-match.jpg") center / cover;
+  }
+
+  @media (max-width: 720px) {
+    .home-hero-media { inset: 0; }
+    .home-hero-photo { object-position: 53% 50%; }
+    .home-hero-media::after {
+      background: linear-gradient(0deg, #13241a 8%, rgb(19 36 26 / 0.89) 49%, rgb(19 36 26 / 0.27) 95%);
+    }
+    .home-hero-inner { align-items: end; min-block-size: 33rem; padding-block: 7rem 2.5rem; }
+    .home-score-layout { grid-template-columns: minmax(0, 1fr); }
+    .home-quicklinks-inner { padding-inline: 0; }
+    .home-quicklinks a {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      min-block-size: 4.65rem;
+      padding-inline: 0.25rem;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    .home-quicklinks a:first-child { border-inline-start: 0; }
+    .home-quicklinks a:last-child { border-inline-end: 0; }
+    .home-quicklinks svg:last-child { display: none; }
   }
 }
 

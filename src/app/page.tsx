@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, GitFork, LayoutGrid, Table2 } from "lucide-react";
+import Image from "next/image";
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, GitFork, LayoutGrid, Table2 } from "lucide-react";
 import { LiveTableDemo } from "@/components/live-table-demo";
 import { FeatureTabs } from "@/components/feature-tabs";
 import { CompactMatch, EventIcon, MatchRow, StandingsTable } from "@/components/football";
@@ -19,9 +20,7 @@ import type { League } from "@/lib/types";
 import { publicDemo } from "@/lib/public-demo";
 
 function loadDemo() {
-  const league =
-    get<League>("SELECT * FROM leagues WHERE published = 1 AND slug = 'kadikoy-aksam-ligi'") ??
-    get<League>("SELECT * FROM leagues WHERE published = 1 ORDER BY id LIMIT 1");
+  const league = get<League>("SELECT * FROM leagues WHERE published = 1 AND slug = 'kadikoy-aksam-ligi'");
   if (!league) return null;
   const tours = tournamentsOfLeague(league.id);
   const t = tours.find((x) => x.format === "league") ?? tours[0];
@@ -42,41 +41,53 @@ export default function Home() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="border-b border-line py-3 sm:py-6">
-        <Container>
-          <div className="home-pitch relative isolate grid items-center gap-8 overflow-hidden rounded-2xl px-5 py-9 sm:px-9 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10 lg:px-12 lg:py-14">
-            <div>
-              <h1 className="display text-[clamp(2.85rem,6.65vw,5.8rem)] text-white">
-                <span className="block text-yellow">Skoru gir.</span>
-                <span className="block">Tablo kendini yazsın.</span>
-              </h1>
-              <p className="mt-5 max-w-[39ch] text-base text-[#d4e8db] sm:text-lg">
-                Amatör ligin ya da halı saha turnuvan için fikstür, puan tablosu, eleme ağacı ve maç raporları tek yerde. Takımlar,
-                oyuncular ve izleyiciler hepsini tek bağlantıdan takip eder.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <Link href={publicDemo ? demoHref : "/kayit"} className="btn btn-light h-12 px-5 text-base">
-                  {publicDemo ? "Demo ligi incele" : "Ücretsiz lig kur"}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                {demo && !publicDemo && (
-                  <Link href={demoHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline decoration-white/45 underline-offset-4 hover:decoration-white">
-                    Demo lige bak
-                  </Link>
-                )}
-              </div>
-            </div>
-            <div className="min-w-0">
-              <LiveTableDemo />
+      <section className="home-hero">
+        <div className="home-hero-media" aria-hidden="true">
+          <Image src="/ligium-match.jpg" alt="" fill sizes="100vw" preload unoptimized className="home-hero-photo" />
+        </div>
+        <Container className="home-hero-inner">
+          <div className="home-hero-copy">
+            <h1 className="display home-title">
+              <span>Maç sahada.</span>
+              <span>Lig burada.</span>
+            </h1>
+            <p>Halı saha turnuvanı kur, fikstürü çıkar ve maç sonuçlarını herkesin takip edebileceği tek bir bağlantıda paylaş.</p>
+            <div className="home-hero-actions">
+              <Link href={publicDemo ? demoHref : "/kayit"} className="home-primary">
+                {publicDemo ? "Demo ligi incele" : "Ücretsiz lig kur"}
+                <ArrowUpRight size={19} aria-hidden />
+              </Link>
+              <a href="#skor-dene" className="home-secondary">
+                Skor tablosunu dene <ArrowDown size={17} aria-hidden />
+              </a>
             </div>
           </div>
+        </Container>
+      </section>
+      <nav className="home-quicklinks" aria-label="Turnuva araçları">
+        <Container className="home-quicklinks-inner">
+          <Link href="/araclar/puan-tablosu"><Table2 size={22} aria-hidden />Puan tablosu<ArrowUpRight size={16} aria-hidden /></Link>
+          <Link href="/araclar/eleme-agaci"><GitFork size={22} aria-hidden />Eleme ağacı<ArrowUpRight size={16} aria-hidden /></Link>
+          <Link href="/araclar/grup-asamasi"><LayoutGrid size={22} aria-hidden />Grup aşaması<ArrowUpRight size={16} aria-hidden /></Link>
+        </Container>
+      </nav>
+
+      <section id="skor-dene" className="home-score-section">
+        <Container className="home-score-layout">
+          <div className="home-score-copy">
+            <h2 className="display home-section-title">Bir gol, yeni bir sıralama.</h2>
+            <p>Örnek maçlardan birinin skorunu değiştir. Puan, averaj ve sıralama anında yeniden hesaplansın.</p>
+            <Link href="/araclar/puan-tablosu" className="home-text-link">
+              Kendi tablonu oluştur <ArrowRight size={17} aria-hidden />
+            </Link>
+          </div>
+          <LiveTableDemo />
         </Container>
       </section>
 
       {/* LIVE EXAMPLE */}
       {demo?.tour && demo.rows && (
-        <section className="py-12 sm:py-16">
+        <section className="border-y border-line bg-paper py-14 sm:py-20">
           <Container>
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -108,7 +119,7 @@ export default function Home() {
       )}
 
       {/* FEATURES */}
-      <section className="border-y border-line bg-paper py-20">
+      {demo?.tour && <section className="border-b border-line py-14 sm:py-20">
         <Container>
           <h2 className="mb-10 max-w-3xl text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold tracking-tight">
             Sezon boyunca elle tablo tutmaya son
@@ -142,12 +153,12 @@ export default function Home() {
             ]}
           />
         </Container>
-      </section>
+      </section>}
 
       {/* FORMATS */}
-      <section className="py-20">
+      <section className="home-formats py-14 sm:py-20">
         <Container>
-          <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold tracking-tight">Üç turnuva formatı</h2>
+          <h2 className="display home-section-title">Turnuvanın formatını seç.</h2>
           <p className="mt-2 max-w-2xl text-ink-2">Aynı ligde istediğin kadar turnuva açabilirsin: sezon boyu lig, hafta sonu kupası, yaz grup turnuvası.</p>
           <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-3">
             <Format title="Lig usulü" text="Herkes herkesle bir ya da iki kez oynar. Galibiyet, beraberlik ve mağlubiyet puanlarını sen belirlersin.">
@@ -160,37 +171,6 @@ export default function Home() {
               <GroupsArt />
             </Format>
           </div>
-        </Container>
-      </section>
-
-      {/* TOOLS */}
-      <section className="border-y border-line bg-paper py-20">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <div>
-            <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold tracking-tight">Hesap açmadan kullan</h2>
-            <p className="mt-3 text-ink-2">
-              Tek seferlik bir turnuva mı? Bu araçlar tarayıcında çalışır. Sonucu bağlantıyla paylaş ya da PNG olarak indir.
-            </p>
-          </div>
-          <ul className="divide-y divide-line border-y border-line">
-            {[
-              { href: "/araclar/puan-tablosu", icon: Table2, title: "Puan tablosu hesaplayıcı", text: "Takımları yaz, maç sonuçlarını gir; sıralama, averaj ve form anında hesaplanır." },
-              { href: "/araclar/eleme-agaci", icon: GitFork, title: "Eleme ağacı oluşturucu", text: "4'ten 32 takıma kadar kupa ağacı. Bay geçenler otomatik yerleşir." },
-              { href: "/araclar/grup-asamasi", icon: LayoutGrid, title: "Grup aşaması oluşturucu", text: "Kura çek, grup maçlarını gir, gruptan çıkanlar eleme eşleşmelerine aktarılsın." },
-            ].map((t) => (
-              <li key={t.href}>
-                <Link href={t.href} className="group flex items-start gap-5 py-6">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-turf-soft text-turf transition-colors group-hover:bg-turf group-hover:text-white">
-                    <t.icon className="h-6 w-6" aria-hidden />
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-lg font-bold group-hover:text-turf">{t.title}</span>
-                    <span className="mt-1 block text-ink-2">{t.text}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </Container>
       </section>
 
@@ -217,7 +197,7 @@ export default function Home() {
       {/* CTA */}
       <section className="pb-4">
         <Container>
-          <div className="relative overflow-hidden rounded-[22px] bg-turf px-6 py-14 text-white sm:px-12">
+          <div className="relative overflow-hidden rounded-xl bg-turf-deep px-6 py-14 text-white sm:px-12">
             <svg className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 opacity-15" viewBox="0 0 200 200" aria-hidden>
               <circle cx="100" cy="100" r="60" fill="none" stroke="#fff" strokeWidth="2" />
               <circle cx="100" cy="100" r="4" fill="#fff" />
@@ -230,7 +210,7 @@ export default function Home() {
                 {publicDemo ? "Puan tablosu oluştur" : "Ücretsiz lig kur"}
               </Link>
               <Link href="/ligler" className="btn h-12 border border-white/30 px-6 text-base text-white hover:bg-white/10">
-                Ligleri gez
+                <CalendarDays size={17} aria-hidden /> Ligleri gez
               </Link>
             </div>
           </div>

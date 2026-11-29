@@ -1,17 +1,9 @@
 import type { NextConfig } from "next";
-import { publicDemo } from "./src/lib/public-demo";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["libsql"],
   poweredByHeader: false,
-  async redirects() {
-    if (!publicDemo) return [];
-    return ["/giris", "/kayit", "/panel/:path*"].map((source) => ({
-      source,
-      destination: "/",
-      permanent: false,
-    }));
-  },
   turbopack: {
     root: process.cwd(),
     rules: {

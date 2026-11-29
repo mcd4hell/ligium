@@ -1,13 +1,12 @@
 "use server";
 
-import fs from "node:fs";
-import path from "node:path";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { dataDir, get, run, tx } from "@/lib/db";
+import { get, run, tx } from "@/lib/db";
 import { shortCode, slugify } from "@/lib/format";
 import { randomToken } from "@/lib/password";
 import { publicDemo } from "@/lib/public-demo";
+import { removeUpload, writeUpload } from "@/lib/uploads";
 import { createTournament, deletePlayoff, generatePlayoff, syncKnockout } from "@/lib/tournament";
 import type { League, Match, Player, Team, Tournament } from "@/lib/types";
 
@@ -178,7 +177,7 @@ export async function deleteTeam(fd: FormData) {
 
 const POS = new Set(["GK", "DF", "MF", "FW"]);
 
-async function savePhoto(file: FormDataEntryValue | null): Promise<string | null | "invalid"> {
+async function preparePhoto(file: FormDataEntryValue | null): Promise<{ name: string; bytes: Buffer } | null | "invalid"> {
   if (!file || typeof file === "string" || file.size === 0) return null;
   const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
   if (!ext || file.size > 2 * 1024 * 1024) return "invalid";
@@ -189,20 +188,7 @@ async function savePhoto(file: FormDataEntryValue | null): Promise<string | null
     (ext === "png" && buf.subarray(0, 4).toString("hex") === "89504e47") ||
     (ext === "webp" && buf.subarray(8, 12).toString() === "WEBP");
   if (!ok) return "invalid";
-  const dir = path.join(dataDir(), "uploads");
-  fs.mkdirSync(dir, { recursive: true });
-  const name = `${randomToken(12)}.${ext}`;
-  fs.writeFileSync(path.join(dir, name), buf);
-  return name;
-}
-
-function removePhoto(name: string | null) {
-  if (!name || !/^[\w-]+\.(jpg|png|webp)$/.test(name)) return;
-  try {
-    fs.unlinkSync(path.join(dataDir(), "uploads", name));
-  } catch {
-    /* already gone */
-  }
+  return { name: `${randomToken(12)}.${ext}`, bytes: buf };
 }
 
 export async function savePlayer(fd: FormData) {
@@ -214,29 +200,35 @@ export async function savePlayer(fd: FormData) {
   const pos = str(fd, "position", 2);
   const number = int(fd, "number");
   const birth = int(fd, "birth_year");
-  const photo = await savePhoto(fd.get("photo"));
+  const photo = await preparePhoto(fd.get("photo"));
   if (photo === "invalid") back(back_, { hata: "Fotoğraf JPG, PNG veya WEBP olmalı ve 2 MB'ı geçmemeli." });
   const position = POS.has(pos) ? pos : "MF";
   const num = number != null && number >= 0 && number <= 99 ? number : null;
   const by = birth != null && birth > 1930 && birth <= new Date().getFullYear() ? birth : null;
 
   if (id) {
-    const p = get<Player>("SELECT * FROM players WHERE id = ? AND team_id = ?", id, team.id);
-    if (!p) notFound();
-    if (photo) removePhoto(p.photo);
-    if (fd.get("remove_photo") === "on") removePhoto(p.photo);
-    run(
-      "UPDATE players SET name = ?, number = ?, position = ?, birth_year = ?, photo = ? WHERE id = ?",
-      name, num, position, by, photo ?? (fd.get("remove_photo") === "on" ? null : p.photo), id,
-    );
+    tx(() => {
+      const p = get<Player>("SELECT * FROM players WHERE id = ? AND team_id = ?", id, team.id);
+      if (!p) notFound();
+      const replace = Boolean(photo) || fd.get("remove_photo") === "on";
+      if (photo) writeUpload(photo.name, photo.bytes);
+      run(
+        "UPDATE players SET name = ?, number = ?, position = ?, birth_year = ?, photo = ? WHERE id = ?",
+        name, num, position, by, replace ? photo?.name ?? null : p.photo, id,
+      );
+      if (replace) removeUpload(p.photo);
+    });
     back(back_, { ok: `${name} güncellendi.` });
   }
-  const count = get<{ c: number }>("SELECT COUNT(*) AS c FROM players WHERE team_id = ?", team.id)!.c;
-  if (count >= 60) back(back_, { hata: "Bir takımda en fazla 60 oyuncu olabilir." });
-  run(
-    "INSERT INTO players (league_id, team_id, name, number, position, birth_year, photo) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    league.id, team.id, name, num, position, by, photo,
-  );
+  tx(() => {
+    const count = get<{ c: number }>("SELECT COUNT(*) AS c FROM players WHERE team_id = ?", team.id)!.c;
+    if (count >= 60) back(back_, { hata: "Bir takımda en fazla 60 oyuncu olabilir." });
+    if (photo) writeUpload(photo.name, photo.bytes);
+    run(
+      "INSERT INTO players (league_id, team_id, name, number, position, birth_year, photo) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      league.id, team.id, name, num, position, by, photo?.name ?? null,
+    );
+  });
   back(back_, { ok: `${name} kadroya eklendi.` });
 }
 
@@ -244,8 +236,10 @@ export async function deletePlayer(fd: FormData) {
   const { team, league } = await ownTeam(int(fd, "team_id")!);
   const p = get<Player>("SELECT * FROM players WHERE id = ? AND team_id = ?", int(fd, "id"), team.id);
   if (p) {
-    removePhoto(p.photo);
-    run("DELETE FROM players WHERE id = ?", p.id);
+    tx(() => {
+      run("DELETE FROM players WHERE id = ?", p.id);
+      removeUpload(p.photo);
+    });
   }
   back(`/panel/lig/${league.id}/takim/${team.id}`, { ok: "Oyuncu silindi." });
 }

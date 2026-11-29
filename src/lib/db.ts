@@ -1,13 +1,11 @@
 import { DatabaseSync } from "node:sqlite";
+import Libsql from "libsql";
 import fs from "node:fs";
 import path from "node:path";
 import { seedDemo } from "./seed";
-import { publicDemo } from "./public-demo";
+import { publicDemo, useTurso } from "./public-demo";
 
 const SCHEMA = `
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
@@ -64,6 +62,11 @@ CREATE TABLE IF NOT EXISTS players (
   position TEXT NOT NULL DEFAULT 'MF',
   birth_year INTEGER,
   photo TEXT
+);
+
+CREATE TABLE IF NOT EXISTS uploads (
+  name TEXT PRIMARY KEY,
+  bytes BLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS transfers (
@@ -147,65 +150,78 @@ CREATE INDEX IF NOT EXISTS idx_players_team ON players(team_id);
 CREATE INDEX IF NOT EXISTS idx_teams_league ON teams(league_id);
 `;
 
-type G = typeof globalThis & { __ligiumDb?: DatabaseSync };
+type Connection = DatabaseSync | Libsql.Database;
+type G = typeof globalThis & { __ligiumDb?: Connection };
+type SqlParam = string | number | null | Uint8Array;
 
 export function dataDir() {
   return process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 }
 
-export function db(): DatabaseSync {
-  const g = globalThis as G;
-  if (g.__ligiumDb) return g.__ligiumDb;
-  const dir = dataDir();
-  if (!publicDemo) fs.mkdirSync(dir, { recursive: true });
-  const conn = new DatabaseSync(publicDemo ? ":memory:" : path.join(dir, "ligium.db"));
-  conn.exec(SCHEMA);
-  g.__ligiumDb = conn;
-  const count = conn.prepare("SELECT COUNT(*) AS c FROM users").get() as { c: number };
-  if (count.c === 0 && (publicDemo || process.env.SEED_DEMO !== "false")) {
-    seedDemo(conn);
+function openDatabase(): Connection {
+  if (useTurso) {
+    const options = { authToken: process.env.TURSO_AUTH_TOKEN!, timeout: 5000 };
+    const conn = new Libsql(process.env.TURSO_DATABASE_URL!, options);
+    conn.pragma("foreign_keys = ON");
+    return conn;
   }
-  if (publicDemo) conn.exec("PRAGMA query_only = ON");
+  if (!publicDemo) fs.mkdirSync(dataDir(), { recursive: true });
+  const conn = new DatabaseSync(publicDemo ? ":memory:" : path.join(dataDir(), "ligium.db"));
+  conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   return conn;
 }
 
-let txDepth = 0;
+function db(): Connection {
+  const g = globalThis as G;
+  if (g.__ligiumDb) return g.__ligiumDb;
+  const conn = openDatabase();
+  try {
+    conn.exec(SCHEMA);
+    g.__ligiumDb = conn;
+    if (conn instanceof DatabaseSync) {
+      const count = conn.prepare("SELECT COUNT(*) AS c FROM users").get() as { c: number };
+      if (count.c === 0 && (publicDemo || process.env.SEED_DEMO !== "false")) seedDemo(conn);
+      if (publicDemo) conn.exec("PRAGMA query_only = ON");
+    }
+    return conn;
+  } catch (error) {
+    delete g.__ligiumDb;
+    conn.close();
+    throw error;
+  }
+}
+
 /** Re-entrant transaction helper: nested calls join the outer transaction. */
 export function tx<T>(fn: () => T): T {
   const c = db();
-  if (txDepth > 0 || c.isTransaction) {
-    txDepth++;
-    try {
-      return fn();
-    } finally {
-      txDepth--;
-    }
-  }
-  c.exec("BEGIN");
-  txDepth++;
+  if (c instanceof DatabaseSync ? c.isTransaction : c.inTransaction) return fn();
+  c.exec("BEGIN IMMEDIATE");
   try {
     const r = fn();
     c.exec("COMMIT");
     return r;
   } catch (e) {
-    c.exec("ROLLBACK");
+    if (c instanceof DatabaseSync ? c.isTransaction : c.inTransaction) c.exec("ROLLBACK");
     throw e;
-  } finally {
-    txDepth--;
   }
 }
 
-export function all<T>(sql: string, ...params: (string | number | null)[]): T[] {
-  // node:sqlite returns null-prototype rows; spread into plain objects so they can cross the RSC boundary.
-  return db().prepare(sql).all(...params).map((r) => ({ ...r })) as T[];
+function plainRow<T>(row: object): T {
+  const result = { ...row } as Record<string, unknown>;
+  delete result._metadata;
+  return result as T;
 }
 
-export function get<T>(sql: string, ...params: (string | number | null)[]): T | undefined {
-  const r = db().prepare(sql).get(...params);
-  return (r ? { ...r } : undefined) as T | undefined;
+export function all<T>(sql: string, ...params: SqlParam[]): T[] {
+  return (db().prepare(sql).all(...params) as object[]).map(plainRow<T>);
 }
 
-export function run(sql: string, ...params: (string | number | null)[]) {
+export function get<T>(sql: string, ...params: SqlParam[]): T | undefined {
+  const row = db().prepare(sql).get(...params) as object | undefined;
+  return row ? plainRow<T>(row) : undefined;
+}
+
+export function run(sql: string, ...params: SqlParam[]) {
   const r = db().prepare(sql).run(...params);
   return { id: Number(r.lastInsertRowid), changes: Number(r.changes) };
 }

@@ -32,13 +32,17 @@ npm run dev          # http://localhost:3000
 
 İlk açılışta veritabanı oluşur ve Kadıköy Akşam Ligi adlı örnek lig eklenir. Boş bir veritabanıyla başlamak için ilk çalıştırmadan önce `.env` içinde `SEED_DEMO=false` ayarla.
 
-## Vercel demosu
+## Vercel kurulumu
 
 [Ligium’u tarayıcıda dene](https://ligium.vercel.app/)
 
-Vercel dağıtımı, kurgusal lig verilerini bellekteki SQLite veritabanından sunar. Lig, fikstür, maç raporları, interaktif skor tablosu ve tarayıcı araçları kullanılabilir. Hesaplar, yönetim paneli ve iletişim formu demo ortamında kapalıdır. Tam uygulamayı çalıştırmak için aşağıdaki kalıcı diskli kurulum seçeneklerini kullan.
+Vercel Marketplace’ten Turso’yu projeye bağla. Üretim ortamında `TURSO_DATABASE_URL` ve `TURSO_AUTH_TOKEN` tanımlı olduğunda Ligium, şemayı ilk bağlantıda oluşturur ve kayıtları, oturumları, ligleri ve oyuncu fotoğraflarını Turso’da saklar. Yeni canlı veritabanı boş başlar. Yerel SQLite dosyasındaki veriler, ayrı bir taşıma yapılana kadar yerelde kalır.
+
+Vercel önizlemeleri, kimlik bilgisi olmayan dağıtımlar ve `LIGIUM_PUBLIC_DEMO=true` ile başlatılan sunucular kurgusal lig verilerini bellekte sunar. Hesaplar, yönetim paneli ve iletişim formu demo ortamında kapalıdır.
 
 Demo modunu yerelde denemek için `LIGIUM_PUBLIC_DEMO=true` ile başlat.
+
+Saha fotoğrafı Valeri Penchev’e aittir ve [Unsplash lisansı](https://unsplash.com/license) kapsamında kullanılır. [Fotoğrafın kaynağı](https://unsplash.com/photos/illuminated-soccer-field-at-night-from-above-xV88zsLG9Yg)
 
 ## VDS'e kurulum
 

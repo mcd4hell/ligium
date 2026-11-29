@@ -18,7 +18,7 @@ export async function createSession(userId: number) {
   jar.set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.COOKIE_SECURE === "true",
+    secure: process.env.VERCEL === "1" || process.env.COOKIE_SECURE === "true",
     path: "/",
     maxAge: MAX_AGE_DAYS * 86400,
   });

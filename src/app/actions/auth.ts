@@ -28,10 +28,9 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Geçerli bir e-posta adresi yaz.", fields };
   if (password.length < 8) return { error: "Şifre en az 8 karakter olmalı.", fields };
   if (!accept) return { error: "Devam etmek için kullanım koşullarını kabul etmelisin.", fields };
-  if (get("SELECT id FROM users WHERE email = ?", email)) return { error: "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.", fields };
-
-  const id = run("INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)", email, name.slice(0, 80), hashPassword(password)).id;
-  await createSession(id);
+  const user = run("INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING", email, name.slice(0, 80), hashPassword(password));
+  if (user.changes === 0) return { error: "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.", fields };
+  await createSession(user.id);
   redirect("/panel?hosgeldin=1");
 }
 
@@ -45,7 +44,7 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   const user = get<{ id: number; password_hash: string }>("SELECT id, password_hash FROM users WHERE email = ?", email);
   if (!user || !verifyPassword(password, user.password_hash)) return { error: "E-posta veya şifre hatalı.", fields };
   await createSession(user.id);
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/panel");
+  redirect(next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/panel");
 }
 
 export async function logout() {
