@@ -4,10 +4,10 @@ import type { TeamLite } from "@/lib/types";
 export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="#17603F" />
-      <path d="M16 3v26" stroke="#F3F5F0" strokeWidth="1.6" />
-      <circle cx="16" cy="16" r="6.2" fill="none" stroke="#F3F5F0" strokeWidth="1.6" />
-      <circle cx="16" cy="16" r="1.6" fill="#F2C230" />
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="#151E30" />
+      <path d="M16 3v26" stroke="#FFFAF0" strokeWidth="1.6" />
+      <circle cx="16" cy="16" r="6.2" fill="none" stroke="#FFFAF0" strokeWidth="1.6" />
+      <circle cx="16" cy="16" r="1.6" fill="#FFD077" />
     </svg>
   );
 }

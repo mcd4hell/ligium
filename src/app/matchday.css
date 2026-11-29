@@ -1,0 +1,133 @@
+.matchday {
+  --night: #151e30;
+  --panel: #1c273b;
+  --divider: #36435a;
+  --amber: #ffd077;
+  --cream: #fffaf0;
+  --steel: #becbdf;
+  color: #182236;
+  background: #f6f3eb;
+}
+
+.matchday-opening {
+  position: relative;
+  isolation: isolate;
+  background: var(--night);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.matchday-backdrop { position: absolute; inset: 0; z-index: -1; }
+.matchday-backdrop img { object-fit: cover; object-position: 40% 52%; filter: grayscale(1); opacity: .36; }
+.matchday-backdrop::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(105deg, rgb(21 30 48 / .84), rgb(21 30 48 / .8) 42%, #151e30 78%);
+}
+
+.matchday-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr);
+  align-items: center;
+  column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  row-gap: 2rem;
+  padding-block: clamp(3rem, 7vw, 6.4rem);
+}
+
+.matchday-title {
+  font-size: clamp(4.4rem, 8.5vw, 6rem);
+  letter-spacing: -.036em;
+  line-height: .92;
+}
+
+.matchday-lead { max-inline-size: 26ch; margin-block-start: 1.45rem; color: var(--steel); font-size: clamp(1rem, 1.55vw, 1.22rem); }
+.matchday-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.2rem; margin-block-start: 1.55rem; }
+.matchday-button, .matchday-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  gap: .62rem;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.matchday-button { padding-inline: 1rem; border-radius: .45rem; background: var(--amber); color: #172032; }
+.matchday-button:hover { background: #ffe1a2; }
+.matchday-jump:hover { color: var(--amber); }
+.matchday-opening :focus-visible, .matchday-season :focus-visible { outline-color: var(--amber); }
+
+.broadcast { min-width: 0; border: 1px solid var(--divider); border-radius: 1rem; background: var(--panel); }
+.broadcast-header, .broadcast-caption { padding: .95rem 1.15rem; }
+.broadcast-header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.broadcast-header h2 { font-size: 1.1rem; font-weight: 800; }
+.broadcast-header p, .broadcast-caption { color: var(--steel); font-size: .77rem; }
+.broadcast-reset { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.15rem; padding-inline: .55rem; font-size: .8rem; }
+.broadcast-reset:not(:disabled):hover { color: var(--amber); }
+.broadcast-reset:disabled { opacity: .58; }
+.broadcast-fixtures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; padding: 0 .85rem .85rem; }
+.broadcast-fixtures button { display: flex; justify-content: center; align-items: center; gap: .4rem; min-width: 0; min-height: 2.55rem; border: 1px solid var(--divider); border-radius: .38rem; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.broadcast-fixtures button strong { white-space: nowrap; }
+.broadcast-fixtures button:hover { border-color: var(--amber); }
+.broadcast-fixtures button[aria-pressed="true"] { background: var(--amber); color: var(--night); border-color: var(--amber); font-weight: 700; }
+.broadcast-body { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); border-block: 1px solid var(--divider); }
+.broadcast-pitch { position: relative; display: grid; place-items: center; min-height: 16rem; padding: 1rem .65rem; background: #202f48; }
+.broadcast-lines {
+  position: absolute;
+  inset: 1rem;
+  border: 1px solid #60728f;
+  opacity: .6;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(50% - .5px), #60728f calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+}
+.broadcast-lines::after { position: absolute; content: ""; width: 3.75rem; aspect-ratio: 1; border: 1px solid #60728f; border-radius: 50%; inset: 50% auto auto 50%; translate: -50% -50%; }
+.broadcast-lines i { position: absolute; top: 30%; height: 40%; width: 12%; border: 1px solid #60728f; }
+.broadcast-lines i:first-child { left: -1px; }
+.broadcast-lines i:last-child { right: -1px; }
+.broadcast-score { position: relative; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.broadcast-team { display: grid; justify-items: center; align-content: start; gap: .65rem; min-width: 0; }
+.broadcast-team-name { padding: .2rem .4rem; border-radius: .3rem; background: #202f48; font-size: .8rem; text-align: center; line-height: 1.3; }
+.broadcast-stepper { display: grid; grid-template-columns: 1.8rem minmax(1.7rem, auto) 1.8rem; align-items: center; border: 1px solid var(--divider); border-radius: .5rem; background: var(--night); }
+.broadcast-stepper output { min-width: 1.8rem; text-align: center; font-size: 2.35rem; }
+.broadcast-stepper button { display: grid; place-items: center; min-height: 2.85rem; color: var(--amber); }
+.broadcast-stepper button:not(:disabled):hover { background: var(--divider); }
+.broadcast-stepper button:disabled { opacity: .45; }
+.broadcast-standings { padding: .65rem .75rem; }
+.broadcast-standings h3 { margin-block-end: .25rem; font-size: .9rem; font-weight: 800; }
+.broadcast-row { display: grid; grid-template-columns: 1.15rem minmax(0, 1fr) 1.5rem 1.35rem; gap: .24rem; align-items: center; min-height: 1.75rem; font-size: .72rem; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--divider); }
+.broadcast-row > :last-child, .broadcast-row > :nth-last-child(2) { text-align: right; }
+.broadcast-row strong { color: var(--amber); }
+.broadcast-column-labels { color: var(--steel); }
+.broadcast-club { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.broadcast-club > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.matchday-tool-section, .matchday-league { padding-block: clamp(3rem, 6vw, 5.5rem); }
+.matchday-tool-section { scroll-margin-top: 4rem; }
+.matchday-tool-layout { display: grid; gap: 1.7rem 4rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+.matchday-heading { font-size: clamp(2.5rem, 5.8vw, 4.4rem); letter-spacing: -.025em; text-wrap: balance; }
+.matchday-tool-intro p, .matchday-league-heading p, .matchday-season p { margin-block-start: .85rem; max-inline-size: 38ch; }
+.matchday-tool-list { border-top: 1px solid #c8c6be; }
+.matchday-tool-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .9rem; align-items: center; min-height: 5rem; padding-block: .75rem; border-bottom: 1px solid #c8c6be; }
+.matchday-tool-list a:hover { color: #334c81; }
+.matchday-tool-list strong { display: block; margin-bottom: .15rem; font-size: 1.04rem; }
+.matchday-tool-list a > span:nth-child(2) > span { display: block; font-size: .84rem; }
+.matchday-tool-icon { display: grid; place-items: center; width: 2.7rem; aspect-ratio: 1; border-radius: .45rem; background: #dedfcf; }
+.matchday-league { border-top: 1px solid #d4d0c6; background: #ebe8df; }
+.matchday-league-heading, .matchday-season-inner { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; }
+.matchday-league-heading { margin-bottom: 1.75rem; }
+.matchday-season { background: var(--night); color: var(--cream); padding-block: clamp(2.75rem, 5vw, 4rem); }
+.matchday-season p { color: var(--steel); }
+
+@media (max-width: 1000px) {
+  .matchday-hero { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+}
+@media (max-width: 600px) {
+  .matchday-hero { padding-block: 2.4rem; }
+  .matchday-title { font-size: clamp(3.75rem, 15vw, 5rem); }
+  .matchday-lead { max-inline-size: 34ch; margin-block-start: 1rem; }
+  .matchday-actions { margin-block-start: 1rem; }
+  .broadcast-body, .matchday-tool-layout { grid-template-columns: minmax(0, 1fr); }
+  .broadcast-pitch { min-height: 12rem; }
+  .broadcast-standings { border-top: 1px solid var(--divider); }
+  .broadcast-fixtures { padding-inline: .6rem; }
+  .broadcast-fixtures button { gap: .25rem; }
+}
