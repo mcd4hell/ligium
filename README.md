@@ -34,6 +34,8 @@ npm run dev          # http://localhost:3000
 
 ## Vercel demosu
 
+[Ligium’u tarayıcıda dene](https://ligium.vercel.app/)
+
 Vercel dağıtımı, kurgusal lig verilerini bellekteki SQLite veritabanından sunar. Lig, fikstür, maç raporları, interaktif skor tablosu ve tarayıcı araçları kullanılabilir. Hesaplar, yönetim paneli ve iletişim formu demo ortamında kapalıdır. Tam uygulamayı çalıştırmak için aşağıdaki kalıcı diskli kurulum seçeneklerini kullan.
 
 Demo modunu yerelde denemek için `LIGIUM_PUBLIC_DEMO=true` ile başlat.
